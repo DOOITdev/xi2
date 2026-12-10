@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>성복자이 2차 사업 및 민원 처리 현황 안내</title>
+<meta name="description" content="성복자이 2차 아파트 사업 및 민원 처리 현황 안내">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  --bg:#F3F6F6; --surface:#FFFFFF; --ink:#16262A; --muted:#5A6B70; --line:#D5DEE0;
+  --brand:#0F4C5C; --brand-ink:#FFFFFF;
+  --run-bg:#E3EFFB; --run-fg:#124E8C;
+  --done-bg:#E1F2E8; --done-fg:#1B6B43;
+  --plan-bg:#FBF0D6; --plan-fg:#7A5600;
+  --recv-bg:#ECE8F6; --recv-fg:#51408A;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1A1D; --surface:#17262A; --ink:#E6EEEF; --muted:#9BB0B5; --line:#2C4046;
+    --brand:#7CC4D4; --brand-ink:#0F1A1D;
+    --run-bg:#1B3350; --run-fg:#9CC8F5;
+    --done-bg:#173A2A; --done-fg:#8ED8AE;
+    --plan-bg:#42340F; --plan-fg:#F0CC73;
+    --recv-bg:#2B2547; --recv-fg:#C2B5F0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1A1D; --surface:#17262A; --ink:#E6EEEF; --muted:#9BB0B5; --line:#2C4046;
+  --brand:#7CC4D4; --brand-ink:#0F1A1D;
+  --run-bg:#1B3350; --run-fg:#9CC8F5;
+  --done-bg:#173A2A; --done-fg:#8ED8AE;
+  --plan-bg:#42340F; --plan-fg:#F0CC73;
+  --recv-bg:#2B2547; --recv-fg:#C2B5F0;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.6;font-size:16px;word-break:keep-all}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header{background:var(--brand);color:var(--brand-ink);padding:44px 0 36px}
+header p{margin:0 0 6px;font-size:15px;opacity:.85}
+h1{margin:0;font-size:clamp(28px,6vw,46px);line-height:1.2;font-weight:900;letter-spacing:-.02em}
+.asof{margin-top:14px;font-size:14px;opacity:.85}
+.filters{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:28px 0 20px}
+.filters button{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:12px 14px;cursor:pointer}
+.filters button b{display:block;font-size:26px;line-height:1.1;font-weight:900}
+.filters button span{font-size:14px;color:var(--muted)}
+.filters button[aria-pressed="true"]{border-color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--muted);font-weight:500;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.kind{color:var(--muted);font-size:14px;white-space:nowrap}
+td.name{font-weight:700;min-width:180px}
+td.name small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+td.note{min-width:240px;white-space:pre-line}
+.tag{display:inline-block;padding:3px 11px;border-radius:99px;font-size:14px;font-weight:700;white-space:nowrap;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.s-진행중{background:var(--run-bg);color:var(--run-fg);border-color:transparent}
+.s-완료{background:var(--done-bg);color:var(--done-fg);border-color:transparent}
+.s-계획중{background:var(--plan-bg);color:var(--plan-fg);border-color:transparent}
+.s-접수{background:var(--recv-bg);color:var(--recv-fg);border-color:transparent}
+.msg{padding:28px;text-align:center;color:var(--muted)}
+.cta{margin:36px 0 8px;text-align:center}
+.cta a{display:inline-block;background:var(--brand);color:var(--brand-ink);font-weight:700;font-size:18px;text-decoration:none;padding:16px 40px;border-radius:8px}
+.cta a:hover{filter:brightness(1.1)}
+footer{margin:28px 0 36px;color:var(--muted);font-size:13px;text-align:center}
+@media (max-width:720px){
+  header{padding-top:calc(44px + env(safe-area-inset-top,0px))}
+  .filters{grid-template-columns:repeat(3,1fr)}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{padding:14px 16px;border-bottom:1px solid var(--line)}
+  tr:last-child{border-bottom:0}
+  td{padding:2px 0;border:0}
+  td.name{min-width:0;font-size:17px;margin:4px 0}
+  td.note{min-width:0;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
+  .cta a{display:block}
+}
+@media (max-width:720px) and (min-width:0){ footer{padding-bottom:env(safe-area-inset-bottom,0px)} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p>입주민 안내</p>
+    <h1>성복자이 2차<br>사업 및 민원 처리 현황</h1>
+    <div class="asof" id="asof" hidden></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="filters" id="filters" role="group" aria-label="상태별 보기"></div>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>구분</th><th>항목</th><th>상태</th><th>비고 (현재 상황)</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="msg" id="msg">현황을 불러오는 중입니다…</div>
+  </div>
+
+  <div class="cta"><a id="cta" href="#" target="_blank" rel="noopener">민원 접수하기</a></div>
+  <footer>처리 현황은 진행 상황에 따라 수시로 바뀔 수 있습니다.</footer>
+</main>
+
+<script>
+/* ===== 설정: 여기만 바꾸면 됩니다 ===== */
+// 구글 시트의 CSV 주소 (README 또는 안내 참고)
+var SHEET_CSV_URL = "";
+// 민원 접수 버튼 링크
+var COMPLAINT_URL = "https://www.dooit.co.kr/survey/view/index/197313";
+/* ===================================== */
+
+var STATUSES = ["진행중","접수","계획중","완료"];
+var items = [], current = "전체";
+document.getElementById("cta").href = COMPLAINT_URL;
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* CSV 파서 (따옴표·줄바꿈 포함 셀 지원) */
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/,"");
+  var rows=[], row=[], cell="", q=false, i, c;
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; }
+      else cell+=c;
+    }else{
+      if(c==='"') q=true;
+      else if(c===","){row.push(cell);cell="";}
+      else if(c==="\n"||c==="\r"){
+        if(c==="\r"&&text[i+1]==="\n") i++;
+        row.push(cell);cell="";rows.push(row);row=[];
+      } else cell+=c;
+    }
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row);}
+  return rows;
+}
+
+function toItems(rows){
+  if(!rows.length) return [];
+  var head = rows[0].map(function(h){return h.trim()});
+  var col = function(n){return head.indexOf(n)};
+  var iK=col("구분"), iN=col("항목"), iS=col("세부"), iT=col("상태"), iM=col("비고"), iD=col("수정일");
+  return rows.slice(1).map(function(r){
+    return {
+      kind:(r[iK]||"").trim(), name:(r[iN]||"").trim(), sub:(r[iS]||"").trim(),
+      status:(r[iT]||"").trim(), note:(r[iM]||"").trim(), date:(r[iD]||"").trim()
+    };
+  }).filter(function(x){return x.name});
+}
+
+function renderFilters(){
+  var el=document.getElementById("filters");
+  var tabs=["전체"].concat(STATUSES);
+  el.innerHTML=tabs.map(function(t){
+    var n=t==="전체"?items.length:items.filter(function(i){return i.status===t}).length;
+    return '<button type="button" data-s="'+t+'" aria-pressed="'+(t===current)+'"><b>'+n+'</b><span>'+t+'</span></button>';
+  }).join("");
+  el.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){current=b.getAttribute("data-s");renderFilters();renderRows();});
+  });
+}
+
+function renderRows(){
+  var list=items.filter(function(i){return current==="전체"||i.status===current});
+  document.getElementById("rows").innerHTML=list.map(function(i){
+    return '<tr><td class="kind">'+esc(i.kind)+'</td>'+
+      '<td class="name">'+esc(i.name)+(i.sub?'<small>'+esc(i.sub)+'</small>':'')+'</td>'+
+      '<td><span class="tag s-'+esc(i.status)+'">'+esc(i.status)+'</span></td>'+
+      '<td class="note">'+esc(i.note)+'</td></tr>';
+  }).join("");
+  var m=document.getElementById("msg");
+  m.hidden=list.length>0;
+  if(!list.length) m.textContent="해당 상태의 항목이 없습니다.";
+}
+
+function showAsOf(){
+  var ds=items.map(function(i){return i.date}).filter(Boolean).sort();
+  var el=document.getElementById("asof");
+  if(ds.length){el.textContent="최근 갱신 "+ds[ds.length-1];el.hidden=false;}
+}
+
+function fail(text){
+  var m=document.getElementById("msg");m.hidden=false;m.textContent=text;
+}
+
+if(!SHEET_CSV_URL){
+  fail("구글 시트 주소가 아직 설정되지 않았습니다. 파일 상단의 SHEET_CSV_URL을 입력해 주세요.");
+}else{
+  fetch(SHEET_CSV_URL,{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+    .then(function(t){
+      items=toItems(parseCSV(t));
+      showAsOf();renderFilters();renderRows();
+      if(!items.length) fail("등록된 항목이 없습니다.");
+    })
+    .catch(function(){fail("현황을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");});
+}
+renderFilters();
+</script>
+</body>
+</html>
