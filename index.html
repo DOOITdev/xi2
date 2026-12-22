@@ -71,6 +71,22 @@ td.note{min-width:240px;white-space:pre-line}
 .cta a{display:inline-block;background:var(--brand);color:var(--brand-ink);font-weight:700;font-size:18px;text-decoration:none;padding:16px 40px;border-radius:8px}
 .cta a:hover{filter:brightness(1.1)}
 footer{margin:28px 0 36px;color:var(--muted);font-size:13px;text-align:center}
+.notice{background:var(--plan-bg);color:var(--plan-fg);border-bottom:1px solid var(--line)}
+.notice[hidden],.nlist[hidden]{display:none}
+.nbar{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px}
+.nbar>strong{flex:none;font-weight:900}
+.nview{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.ntrack{display:inline-block;will-change:transform}
+.ntrack span{margin-right:72px;font-weight:700}
+.ntrack a,.nlist a{color:inherit}
+.nbar button{flex:none;font:inherit;font-size:13px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+.nlist{margin-top:0;margin-bottom:0;padding-bottom:12px;list-style:none}
+.nlist li{padding:8px 0;border-top:1px solid var(--line);white-space:pre-line}
+.nlist small{display:block;font-size:13px;opacity:.8}
+@media (max-width:720px){
+  .notice{padding-top:env(safe-area-inset-top,0px)}
+  .notice:not([hidden])+header{padding-top:32px}
+}
 @media (max-width:720px){
   header{padding-top:calc(44px + env(safe-area-inset-top,0px))}
   .filters{grid-template-columns:repeat(3,1fr)}
@@ -87,6 +103,15 @@ footer{margin:28px 0 36px;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
 <body>
+<section class="notice" id="notice" aria-label="공지사항" hidden>
+  <div class="wrap nbar">
+    <strong>공지</strong>
+    <div class="nview" id="nview"><div class="ntrack" id="ntrack"></div></div>
+    <button type="button" id="npause">멈춤</button>
+    <button type="button" id="nmore" aria-expanded="false" aria-controls="nlist">전체</button>
+  </div>
+  <ul class="wrap nlist" id="nlist" hidden></ul>
+</section>
 <header>
   <div class="wrap">
     <p>입주민 안내</p>
@@ -113,6 +138,10 @@ footer{margin:28px 0 36px;color:var(--muted);font-size:13px;text-align:center}
 /* ===== 설정: 여기만 바꾸면 됩니다 ===== */
 // 구글 시트의 CSV 주소 (README 또는 안내 참고)
 var SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCAQ0V_gvN7aY-8W2kLIYLdRKEJ9Nwy2jbr-EnFFFf1a7awee3kasEjnloXHp_tTPNfuDSSgCcUAw6/pub?output=csv";
+// 공지사항 시트의 CSV 주소 (gid = 공지사항 탭 번호)
+var NOTICE_CSV_URL = SHEET_CSV_URL.replace("?output=csv","?gid=1976344587&single=true&output=csv");
+// 전광판 속도 (1초에 움직이는 픽셀, 작을수록 느림)
+var TICKER_SPEED = 50;
 // 민원 접수 버튼 링크
 var COMPLAINT_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfn5EmO6dYGFJ4LKZXVpZG-tWfgUrYxeoHz6nBTO9-CuvczCg/viewform";
 /* ===================================== */
@@ -191,6 +220,92 @@ function showAsOf(){
 
 function fail(text){
   var m=document.getElementById("msg");m.hidden=false;m.textContent=text;
+}
+
+/* ===== 공지사항 전광판 ===== */
+var anim=null, userPaused=false, holding=false;
+
+/* 2026-12-22, 2026.12.22, 2026. 12. 22, 2026/12/22 → 2026-12-22 */
+function toDay(s){
+  var m=String(s||"").trim().match(/^(\d{4})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})\.?$/);
+  return m ? m[1]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[3]).slice(-2) : "";
+}
+/* 한국 시간 기준 오늘 */
+function today(){ return new Date(Date.now()+9*3600*1000).toISOString().slice(0,10); }
+
+function activeNotices(rows){
+  if(!rows.length) return [];
+  var head=rows[0].map(function(h){return h.trim()});
+  var iS=head.indexOf("게시일"), iE=head.indexOf("종료일"), iT=head.indexOf("공지내용"), iL=head.indexOf("링크");
+  if(iT<0) return [];
+  var now=today();
+  return rows.slice(1).map(function(r){
+    return {start:(r[iS]||"").trim(), end:(r[iE]||"").trim(), text:(r[iT]||"").trim(), link:(r[iL]||"").trim()};
+  }).filter(function(n){
+    if(!n.text) return false;
+    var s=toDay(n.start), e=toDay(n.end);
+    if(n.start && !s) return false;   /* 날짜를 잘못 적으면 표시 안 함 */
+    if(n.end && !e) return false;
+    return (!s || s<=now) && (!e || now<=e);
+  }).sort(function(a,b){return toDay(b.start).localeCompare(toDay(a.start))});
+}
+
+function linked(n,text){
+  return /^https?:\/\//i.test(n.link) ? '<a href="'+esc(n.link)+'" target="_blank" rel="noopener">'+esc(text)+'</a>' : esc(text);
+}
+
+function syncPlay(){
+  if(!anim) return;
+  if(userPaused||holding) anim.pause(); else anim.play();
+}
+
+function startTicker(){
+  var view=document.getElementById("nview"), track=document.getElementById("ntrack");
+  if(anim){anim.cancel();anim=null;}
+  var still=window.matchMedia("(prefers-reduced-motion: reduce)").matches || !track.animate;
+  document.getElementById("npause").hidden=still;
+  if(still){view.style.whiteSpace="normal";return;}
+  var w=view.clientWidth, dist=w+track.scrollWidth, dur=dist/TICKER_SPEED*1000;
+  anim=track.animate([{transform:"translateX("+w+"px)"},{transform:"translateX(-"+track.scrollWidth+"px)"}],{duration:dur,iterations:Infinity});
+  anim.currentTime=dur*w/dist; /* 첫 화면에서 바로 읽히도록 왼쪽 끝에서 시작 */
+  syncPlay();
+}
+
+function renderNotices(list){
+  if(!list.length) return;
+  document.getElementById("ntrack").innerHTML=list.map(function(n){
+    return '<span>'+linked(n,n.text.replace(/\s+/g," "))+'</span>';
+  }).join("");
+  document.getElementById("nlist").innerHTML=list.map(function(n){
+    var s=toDay(n.start), e=toDay(n.end);
+    var period=(s||e) ? '<small>'+(s?s+' 게시':'')+(e?(s?', ':'')+e+'까지':'')+'</small>' : '';
+    return '<li>'+linked(n,n.text)+period+'</li>';
+  }).join("");
+  document.getElementById("notice").hidden=false;
+  startTicker();
+  if(document.fonts) document.fonts.ready.then(startTicker);
+}
+
+(function(){
+  var view=document.getElementById("nview"), pause=document.getElementById("npause"), more=document.getElementById("nmore");
+  function hold(v){holding=v;syncPlay();}
+  view.addEventListener("pointerenter",function(){hold(true)});
+  view.addEventListener("pointerleave",function(){hold(false)});
+  view.addEventListener("pointercancel",function(){hold(false)});
+  pause.addEventListener("click",function(){userPaused=!userPaused;pause.textContent=userPaused?"재생":"멈춤";syncPlay();});
+  more.addEventListener("click",function(){
+    var l=document.getElementById("nlist");l.hidden=!l.hidden;
+    more.textContent=l.hidden?"전체":"닫기";more.setAttribute("aria-expanded",String(!l.hidden));
+  });
+  var lastW=window.innerWidth;
+  window.addEventListener("resize",function(){if(window.innerWidth!==lastW&&anim){lastW=window.innerWidth;startTicker();}});
+})();
+
+if(NOTICE_CSV_URL){
+  fetch(NOTICE_CSV_URL,{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+    .then(function(t){renderNotices(activeNotices(parseCSV(t)));})
+    .catch(function(){ /* 공지를 못 불러오면 전광판만 숨김 */ });
 }
 
 if(!SHEET_CSV_URL){
