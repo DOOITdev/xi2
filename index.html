@@ -80,13 +80,14 @@ footer{margin:28px 0 36px;color:var(--muted);font-size:13px;text-align:center}
 .ntrack span{margin-right:72px;font-weight:700}
 .ntrack a,.nlist a{color:inherit}
 .nbar button{flex:none;font:inherit;font-size:13px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
-.nlist{margin-top:0;margin-bottom:0;padding-bottom:12px;list-style:none}
-.nlist li{padding:8px 0;border-top:1px solid var(--line);white-space:pre-line}
-.nlist small{display:block;font-size:13px;opacity:.8}
-@media (max-width:720px){
-  .notice{padding-top:env(safe-area-inset-top,0px)}
-  .notice:not([hidden])+header{padding-top:32px}
-}
+.tabs{display:flex;gap:4px;margin-top:16px}
+.tabs a{flex:1;text-align:center;padding:12px;font-weight:700;color:var(--muted);text-decoration:none;border-bottom:3px solid var(--line)}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--brand)}
+#view-notice[hidden]{display:none}
+.nlist{margin:28px 0 0;padding:0;list-style:none}
+.nlist li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:10px;white-space:pre-line}
+.nlist a{color:var(--brand)}
+.nlist small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
 @media (max-width:720px){
   header{padding-top:calc(44px + env(safe-area-inset-top,0px))}
   .filters{grid-template-columns:repeat(3,1fr)}
@@ -103,15 +104,6 @@ footer{margin:28px 0 36px;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
 <body>
-<section class="notice" id="notice" aria-label="공지사항" hidden>
-  <div class="wrap nbar">
-    <strong>공지</strong>
-    <div class="nview" id="nview"><div class="ntrack" id="ntrack"></div></div>
-    <button type="button" id="npause">멈춤</button>
-    <button type="button" id="nmore" aria-expanded="false" aria-controls="nlist">전체</button>
-  </div>
-  <ul class="wrap nlist" id="nlist" hidden></ul>
-</section>
 <header>
   <div class="wrap">
     <p>입주민 안내</p>
@@ -119,8 +111,21 @@ footer{margin:28px 0 36px;color:var(--muted);font-size:13px;text-align:center}
     <div class="asof" id="asof" hidden></div>
   </div>
 </header>
+<section class="notice" id="notice" aria-label="공지사항" hidden>
+  <div class="wrap nbar">
+    <strong>공지</strong>
+    <div class="nview" id="nview"><div class="ntrack" id="ntrack"></div></div>
+    <button type="button" id="npause">멈춤</button>
+    <button type="button" id="nmore" >전체</button>
+  </div>
+</section>
+<nav class="wrap tabs" aria-label="화면 선택">
+  <a href="#status" id="tab-status" aria-current="page">처리 현황</a>
+  <a href="#notice-list" id="tab-notice">공지사항 <b id="ncount"></b></a>
+</nav>
 
 <main class="wrap">
+  <div id="view-status">
   <div class="filters" id="filters" role="group" aria-label="상태별 보기"></div>
   <div class="tablebox">
     <table>
@@ -129,6 +134,12 @@ footer{margin:28px 0 36px;color:var(--muted);font-size:13px;text-align:center}
     </table>
     <div class="msg" id="msg">현황을 불러오는 중입니다…</div>
   </div>
+
+  </div>
+  <section id="view-notice" aria-label="공지사항" hidden>
+    <ul class="nlist" id="nlist"></ul>
+    <div class="msg" id="nmsg">공지사항을 불러오는 중입니다…</div>
+  </section>
 
   <div class="cta"><a id="cta" href="#" target="_blank" rel="noopener">민원 접수하기</a></div>
   <footer>처리 현황은 진행 상황에 따라 수시로 바뀔 수 있습니다.</footer>
@@ -222,6 +233,18 @@ function fail(text){
   var m=document.getElementById("msg");m.hidden=false;m.textContent=text;
 }
 
+/* ===== 탭 전환 (주소 끝에 #notice-list 를 붙이면 공지사항이 바로 열림) ===== */
+function showTab(){
+  var n=location.hash==="#notice-list";
+  document.getElementById("view-status").hidden=n;
+  document.getElementById("view-notice").hidden=!n;
+  document.getElementById("tab-status").toggleAttribute("aria-current",false);
+  document.getElementById("tab-notice").toggleAttribute("aria-current",false);
+  document.getElementById(n?"tab-notice":"tab-status").setAttribute("aria-current","page");
+}
+window.addEventListener("hashchange",showTab);
+showTab();
+
 /* ===== 공지사항 전광판 ===== */
 var anim=null, userPaused=false, holding=false;
 
@@ -272,6 +295,10 @@ function startTicker(){
 }
 
 function renderNotices(list){
+  var msg=document.getElementById("nmsg");
+  msg.hidden=list.length>0;
+  msg.textContent="게시 중인 공지사항이 없습니다.";
+  document.getElementById("ncount").textContent=list.length||"";
   if(!list.length) return;
   document.getElementById("ntrack").innerHTML=list.map(function(n){
     return '<span>'+linked(n,n.text.replace(/\s+/g," "))+'</span>';
@@ -293,10 +320,7 @@ function renderNotices(list){
   view.addEventListener("pointerleave",function(){hold(false)});
   view.addEventListener("pointercancel",function(){hold(false)});
   pause.addEventListener("click",function(){userPaused=!userPaused;pause.textContent=userPaused?"재생":"멈춤";syncPlay();});
-  more.addEventListener("click",function(){
-    var l=document.getElementById("nlist");l.hidden=!l.hidden;
-    more.textContent=l.hidden?"전체":"닫기";more.setAttribute("aria-expanded",String(!l.hidden));
-  });
+  more.addEventListener("click",function(){location.hash="notice-list";});
   var lastW=window.innerWidth;
   window.addEventListener("resize",function(){if(window.innerWidth!==lastW&&anim){lastW=window.innerWidth;startTicker();}});
 })();
@@ -305,7 +329,7 @@ if(NOTICE_CSV_URL){
   fetch(NOTICE_CSV_URL,{cache:"no-store"})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
     .then(function(t){renderNotices(activeNotices(parseCSV(t)));})
-    .catch(function(){ /* 공지를 못 불러오면 전광판만 숨김 */ });
+    .catch(function(){document.getElementById("nmsg").textContent="공지사항을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";});
 }
 
 if(!SHEET_CSV_URL){
