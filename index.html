@@ -46,7 +46,7 @@ header{background:var(--brand);color:var(--brand-ink);padding:44px 0 36px}
 header p{margin:0 0 6px;font-size:15px;opacity:.85}
 h1{margin:0;font-size:clamp(28px,6vw,46px);line-height:1.2;font-weight:900;letter-spacing:-.02em}
 .asof{margin-top:14px;font-size:14px;opacity:.85}
-.filters{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:28px 0 20px}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:28px 0 20px}
 .filters button{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:12px 14px;cursor:pointer}
 .filters button b{display:block;font-size:26px;line-height:1.1;font-weight:900}
 .filters button span{font-size:14px;color:var(--muted)}
@@ -65,7 +65,6 @@ td.note{min-width:240px;white-space:pre-line}
 .s-진행중{background:var(--run-bg);color:var(--run-fg);border-color:transparent}
 .s-완료{background:var(--done-bg);color:var(--done-fg);border-color:transparent}
 .s-계획중{background:var(--plan-bg);color:var(--plan-fg);border-color:transparent}
-.s-접수{background:var(--recv-bg);color:var(--recv-fg);border-color:transparent}
 .msg{padding:28px;text-align:center;color:var(--muted)}
 .cta{margin:36px 0 8px;text-align:center}
 .cta a{display:inline-block;background:var(--brand);color:var(--brand-ink);font-weight:700;font-size:18px;text-decoration:none;padding:16px 40px;border-radius:8px}
@@ -90,7 +89,8 @@ footer{margin:28px 0 36px;color:var(--muted);font-size:13px;text-align:center}
 .nlist small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
 @media (max-width:720px){
   header{padding-top:calc(44px + env(safe-area-inset-top,0px))}
-  .filters{grid-template-columns:repeat(3,1fr)}
+  .filters{grid-template-columns:repeat(4,1fr);gap:6px}
+  .filters button{padding:10px 8px;text-align:center}
   thead{display:none}
   table,tbody,tr,td{display:block;width:100%}
   tr{padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -157,7 +157,7 @@ var TICKER_SPEED = 50;
 var COMPLAINT_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfn5EmO6dYGFJ4LKZXVpZG-tWfgUrYxeoHz6nBTO9-CuvczCg/viewform";
 /* ===================================== */
 
-var STATUSES = ["진행중","접수","계획중","완료"];
+var STATUSES = ["진행중","계획중","완료"];
 var items = [], current = "전체";
 document.getElementById("cta").href = COMPLAINT_URL;
 
